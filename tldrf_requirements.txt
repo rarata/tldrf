@@ -1,0 +1,9 @@
+- tldrf shall be a set of utilities installed as a single package on a computer or phone
+
+- tldrf shall work on Windows, Ubuntu, Mac, Android, and iOS
+
+- tldrf shall have an "Editor" utility to help edit text in any text field on any open program
+
+- tldrf shall have a "Viewer" utility that translates text in the tldr_format to expandable/compressable veiwing
+
+- the tldrf Editor shall include the ability to use AI to suggest compressions or expansions of text being edited

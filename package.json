@@ -1,0 +1,10 @@
+﻿{
+  "name": "tldrf",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "echo \"Run package builds directly: pnpm -w --filter @tldrf/core run build\"",
+    "test": "pnpm -w -r test"
+  }
+}

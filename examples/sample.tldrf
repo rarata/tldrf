@@ -1,0 +1,14 @@
+Title: TLDRF Example
+
+1. The TLDRF format is a way to organize information in a hierarchical structure.
+1.1. TLDRF stands for "Too Long; Didn't Read Format".
+1.2. The heirarchical structure of this format is indicated by the x.y.z notation, with an arbitrary number of levels.
+1.3. Each level is separated by a period.
+1.4. The root level is 1.
+1.5. The order that the levels appear in the file is irrelevant, only the hierarchy is important.
+1.5.2. The underlying text representation does not need to have a specific order, just no duplicates.
+1.5.1. The viewer will display the elements in order of their number.
+2. This format can be used to display information at a reader's desired depth.
+2.1. The reader can view each node of information at a selected level of depth, and expand or contract it.
+2.2. This offers a more flexible way to display information than traditional linear text, where summaries are often far away from the details.
+3. Beyond pure hierarchical structure, this format allows parenthetical information (such as this clause) to be hidden or shown.

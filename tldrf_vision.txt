@@ -1,0 +1,5 @@
+The tldrf format is meant to be an alternative to traditional document structure to nest information in expandable/contractable layers.  The reader can determine exactly what depth of information they want to view at any time.  This is a more efficient way to organize information enabled by computers that doesn't adhere to the limitations of a printed format as most current styles do.
+
+This "file format" is intended to be used in web pages, emails, slack messages, articles, and reports.
+
+This format will be called "tldrf" which stands for "too long; didn't read format".
