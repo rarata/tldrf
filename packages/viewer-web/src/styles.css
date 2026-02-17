@@ -27,11 +27,6 @@ body { font-family: Inter, system-ui, Arial, sans-serif; padding: 20px; line-hei
   font-size: 1.5em; 
   font-weight: bold; 
 }
-.level-number { 
-  color: #666; 
-  font-weight: 500; 
-  margin-right: 8px; 
-}
 .text-content { 
   display: inline; 
 }
@@ -62,6 +57,11 @@ body { font-family: Inter, system-ui, Arial, sans-serif; padding: 20px; line-hei
 }
 .paragraph-mode .children {
   display: inline;
+  border: 2px solid #007acc;
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin: 0 4px;
+  background: #f8f9fa;
 }
 .paragraph-mode .parent-summary {
   display: inline;
@@ -79,6 +79,10 @@ body { font-family: Inter, system-ui, Arial, sans-serif; padding: 20px; line-hei
 .bullets-mode {
   display: block;
 }
+.bullet-content {
+  display: flex;
+  align-items: center;
+}
 .bullets-mode .toggle {
   margin-right: 8px;
 }
@@ -86,7 +90,7 @@ body { font-family: Inter, system-ui, Arial, sans-serif; padding: 20px; line-hei
   margin-left: 20px;
 }
 .bullets-mode .node-text {
-  display: block;
+  display: inline;
   padding: 6px 0;
 }
 .bullets-mode .children {
@@ -157,6 +161,34 @@ body { font-family: Inter, system-ui, Arial, sans-serif; padding: 20px; line-hei
 }
 .paren-indicator { 
   color: #999; 
+  font-style: italic;
+  font-size: 0.9em;
+}
+
+/* Elaboration styling */
+.elaboration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.elab-toggle {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 10px;
+  padding: 2px;
+  color: #666;
+  border-radius: 2px;
+}
+.elab-toggle:hover {
+  background: #eee;
+}
+.elab-content {
+  color: #555;
+  font-style: italic;
+}
+.elab-indicator {
+  color: #999;
   font-style: italic;
   font-size: 0.9em;
 }

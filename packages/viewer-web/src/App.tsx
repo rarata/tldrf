@@ -2,13 +2,45 @@ import React, {useState, useEffect} from 'react'
 import { parse, TldrfNode } from '../../core/src/index'
 
 interface ViewerSettings {
-  showHeaderNumbers: boolean
   showParentWhenExpanded: boolean
   displayMode: 'paragraph' | 'bullets'
   colorHierarchy: boolean
 }
 
-function TextWithParentheticals({ text }: { text: string }) {
+function TextWithElaborations({ text, isElaboration = false }: { text: string, isElaboration?: boolean }) {
+  const [expandedElabs, setExpandedElabs] = useState<Set<number>>(new Set())
+  
+  // For elaborations, treat the entire text as toggleable content
+  if (isElaboration) {
+    const isExpanded = expandedElabs.has(0)
+    
+    return (
+      <span className="text-content elaboration">
+        <button 
+          className="elab-toggle" 
+          onClick={() => setExpandedElabs(prev => {
+            const newSet = new Set(prev)
+            if (newSet.has(0)) {
+              newSet.delete(0)
+            } else {
+              newSet.add(0)
+            }
+            return newSet
+          })}
+          aria-label="Toggle elaboration"
+        >
+          {isExpanded ? '▾' : '▸'}
+        </button>
+        {isExpanded ? (
+          <span className="elab-content">{text}</span>
+        ) : (
+          <span className="elab-indicator">(...)</span>
+        )}
+      </span>
+    )
+  }
+  
+  // For regular text, handle parentheticals as before
   const [expandedParens, setExpandedParens] = useState<Set<number>>(new Set())
   
   const parts = text.split(/(\([^)]*\))/)
@@ -66,6 +98,7 @@ function NodeView({node, level=0, settings}: {node:TldrfNode, level?:number, set
   const [open, setOpen] = useState(false)
   const hasChildren = node.children && node.children.length>0
   const isTitle = node.metadata?.type === 'title'
+  const isElaboration = node.metadata?.type === 'elaboration'
   
   // Use global expand/collapse state
   const { expandAll } = React.useContext(ExpandCollapseContext)
@@ -96,7 +129,7 @@ function NodeView({node, level=0, settings}: {node:TldrfNode, level?:number, set
   
   // Determine text decoration based on whether this node has children
   const getTextDecoration = () => {
-    if (isTitle) return 'none'
+    if (isTitle || isElaboration) return 'none'
     if (hasChildren) return 'underline'
     return 'none'
   }
@@ -112,10 +145,7 @@ function NodeView({node, level=0, settings}: {node:TldrfNode, level?:number, set
         )}
         {(!open || settings.showParentWhenExpanded) && (
           <span className="node-text" style={{fontSize: `${Math.max(0.9, 1.2 - level * 0.1)}em`, color: levelColor, textDecoration: getTextDecoration()}}>
-            {node.level && settings.showHeaderNumbers && (
-              <span className="level-number">{node.level.join('.')}.</span>
-            )}
-            <TextWithParentheticals text={node.text || ''} />
+            <TextWithElaborations text={node.text || ''} isElaboration={isElaboration} />
           </span>
         )}
         {hasChildren && open && (
@@ -131,19 +161,18 @@ function NodeView({node, level=0, settings}: {node:TldrfNode, level?:number, set
   // Bullets mode or title: render as block elements
   return (
     <div className={`node ${isTitle ? 'title-node' : ''} bullets-mode`}>
-      {hasChildren && !isTitle && (
-        <button className="toggle" onClick={()=>setOpen(!open)} aria-label="toggle">
-          {open? '▾' : '▸'}
-        </button>
-      )}
-      {(!open || settings.showParentWhenExpanded) && (
-        <div className="node-text" style={{fontSize: isTitle ? '1.5em' : `${Math.max(0.9, 1.2 - level * 0.1)}em`, color: levelColor, textDecoration: getTextDecoration()}}>
-          {node.level && !isTitle && settings.showHeaderNumbers && (
-            <span className="level-number">{node.level.join('.')}.</span>
-          )}
-          <TextWithParentheticals text={node.text || ''} />
-        </div>
-      )}
+      <div className="bullet-content">
+        {hasChildren && !isTitle && (
+          <button className="toggle" onClick={()=>setOpen(!open)} aria-label="toggle">
+            {open? '▾' : '▸'}
+          </button>
+        )}
+        {(!open || settings.showParentWhenExpanded) && (
+          <div className="node-text" style={{fontSize: isTitle ? '1.5em' : `${Math.max(0.9, 1.2 - level * 0.1)}em`, color: levelColor, textDecoration: getTextDecoration()}}>
+            <TextWithElaborations text={node.text || ''} isElaboration={isElaboration} />
+          </div>
+        )}
+      </div>
       {hasChildren && open && (
         <div className="children">
           {node.children!.map((c, i)=> <NodeView key={c.id || i} node={c} level={level+1} settings={settings} />)}
@@ -155,7 +184,6 @@ function NodeView({node, level=0, settings}: {node:TldrfNode, level?:number, set
 
 export default function App(){
   const [settings, setSettings] = useState<ViewerSettings>({
-    showHeaderNumbers: false,
     showParentWhenExpanded: false,
     displayMode: 'paragraph',
     colorHierarchy: false
@@ -189,22 +217,22 @@ export default function App(){
         console.error('Error loading /sample.tldrf:', error)
       }
       
-      // Fallback to hardcoded text
+      // Fallback to hardcoded text (using new format)
       console.log('Using fallback text...')
-      const fallbackText = `Title: TLDRF Example
+      const fallbackText = `{tldrf}
+Title: TLDRF Example
 
-1. The TLDRF format is a way to organize information in a hierarchical structure.
-1.1. TLDRF stands for "Too Long; Didn't Read Format".
-1.2. The heirarchical structure of this format is indicated by x.y.z notation (with an arbitrary number of levels).
-1.3. Each level is separated by a period.
-1.4. The root level is 1.
-1.5. The order that the levels appear in the file is irrelevant, only the hierarchy is important.
-1.5.2. The underlying text representation does not need to have a specific order, just no duplicates.
-1.5.1. The viewer will display the elements in order of their number.
-2. This format can be used to display information at a reader's desired depth.
-2.1. The reader can view each node of information at a selected level of depth, and expand or contract it.
-2.2. This offers a more flexible way to display information than traditional linear text, where summaries are often far away from the details.
-3. Beyond pure hierarchical structure, this format allows parenthetical information (such as this clause) to be hidden and shown.`
+> The TLDRF format is a way to organize information in a hierarchical structure.
+  > TLDRF stands for "Too Long; Didn't Read Format".
+  > A block of tldrf text is denoted by the {tldrf} start and {/tldrf} end tags.
+    - {tldrf} should be on its own line before the first line of TLDRF text.  {/tldrf} should be on its own line after the last line of TLDRF text.
+  > An optional title can be denoted in the first line with "Title: ".
+  > Content comes in two forms, statements denoted by "> " and explanations denoted by "- ".
+    > Statements are the primary content of the document.  They are denoted by "> " and their heirarchy is denoted by indentation.  An indented statement is an "elaboration" of the parent statement.  The parent statement is a "summary" of its child elaborations.  Explanations are denoted by "- " and are used to explain the parent statement in case for clarity, but not for a deeper level of content.  
+> This format can be used to display information at a reader's desired depth.
+  > The reader can view each statement at a selected level of depth, from high-level summaries to detailed content.
+  > This offers a more flexible way to display information than traditional linear text, where summaries are often far away from the details.
+{/tldrf}`
       setSampleText(fallbackText)
       setNodes(parse(fallbackText))
     }
@@ -218,15 +246,7 @@ export default function App(){
         <h1>tldrf Viewer Demo</h1>
         
         <div className="controls">
-          <label className="control-item">
-            <input 
-              type="checkbox" 
-              checked={settings.showHeaderNumbers}
-              onChange={(e) => setSettings(prev => ({...prev, showHeaderNumbers: e.target.checked}))}
-            />
-            Show Header Numbers
-          </label>
-          
+                    
           <label className="control-item">
             <input 
               type="checkbox" 
