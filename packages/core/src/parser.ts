@@ -53,10 +53,10 @@ function parseNewTldrfFormat(lines: string[]): TldrfNode[] {
     const line = rawLine.trim();
     if (!line || line.startsWith('Title:')) continue;
     
-    if (line.startsWith('> ')) {
-      // Statement - determine level by counting leading spaces after '>'
+    if (line.startsWith('- ')) {
+      // Statement - determine level by counting leading spaces after '-'
       const content = line.substring(1).trim();
-      const match = rawLine.match(/^(\s*)>/);
+      const match = rawLine.match(/^(\s*)-/);
       const leadingSpaces = match ? match[1].length : 0;
       const level = Math.floor(leadingSpaces / 2); // 2 spaces = 1 level deeper
       
@@ -118,7 +118,7 @@ function parseNewTldrfFormat(lines: string[]): TldrfNode[] {
     const rawLine = lines[i];
     const line = rawLine.trim();
     
-    if (line.startsWith('- ')) {
+    if (line.startsWith('> ')) {
       // Elaboration - treat like parenthetical
       const content = line.substring(1).trim();
       
@@ -163,7 +163,7 @@ function parseNewTldrfFormat(lines: string[]): TldrfNode[] {
       } else {
         console.log(`No parent found for elaboration "${content}"`);
       }
-    } else if (!line.startsWith('> ') && !line.startsWith('- ') && !line.startsWith('Title:')) {
+    } else if (!line.startsWith('- ') && !line.startsWith('> ') && !line.startsWith('Title:')) {
       console.log(`Skipping non-statement line: "${rawLine}"`);
     }
   }

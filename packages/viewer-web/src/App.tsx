@@ -182,6 +182,23 @@ function NodeView({node, level=0, settings}: {node:TldrfNode, level?:number, set
   )
 }
 
+// Function to determine the maximum level in the parsed nodes
+const getMaxLevel = (nodes: TldrfNode[]): number => {
+  let maxLevel = 0
+  
+  const traverse = (node: TldrfNode, level: number) => {
+    if (node.metadata?.type !== 'title') {
+      maxLevel = Math.max(maxLevel, level)
+    }
+    if (node.children) {
+      node.children.forEach(child => traverse(child, level + 1))
+    }
+  }
+  
+  nodes.forEach(node => traverse(node, 0))
+  return maxLevel
+}
+
 export default function App(){
   const [settings, setSettings] = useState<ViewerSettings>({
     showParentWhenExpanded: false,
@@ -190,9 +207,19 @@ export default function App(){
   })
   
   const [expandAll, setExpandAll] = useState(false)
+  const [resetKey, setResetKey] = useState(0) // Key to force re-render of viewer
   
   const [sampleText, setSampleText] = useState<string>('')
   const [nodes, setNodes] = useState<TldrfNode[]>([])
+  
+  const handleExpandAll = () => {
+    setExpandAll(true)
+  }
+  
+  const handleCollapseAll = () => {
+    setExpandAll(false)
+    setResetKey(prev => prev + 1) // Force re-render to reset all local states
+  }
   
   // Load sample text from file
   useEffect(() => {
@@ -223,12 +250,12 @@ export default function App(){
 Title: TLDRF Example
 
 > The TLDRF format is a way to organize information in a hierarchical structure.
-  > TLDRF stands for "Too Long; Didn't Read Format".
-  > A block of tldrf text is denoted by the {tldrf} start and {/tldrf} end tags.
-    - {tldrf} should be on its own line before the first line of TLDRF text.  {/tldrf} should be on its own line after the last line of TLDRF text.
+  > TLDRF stands for "Too Long; Didn't Read Format".  It can be used to nest summaries and detailed content in a single document rather than the traditional linear writing approach where summaries and details are often far away from each other.
+  > A block of tldrf text is denoted by the {tldrf} start and {/tldrf} end tags. ({tldrf} should be on its own line before the first line of TLDRF text.  {/tldrf} should be on its own line after the last line of TLDRF text.)
   > An optional title can be denoted in the first line with "Title: ".
-  > Content comes in two forms, statements denoted by "> " and explanations denoted by "- ".
-    > Statements are the primary content of the document.  They are denoted by "> " and their heirarchy is denoted by indentation.  An indented statement is an "elaboration" of the parent statement.  The parent statement is a "summary" of its child elaborations.  Explanations are denoted by "- " and are used to explain the parent statement in case for clarity, but not for a deeper level of content.  
+  > Content is shown in heirarchical statements, which start with "- " and show heirarchy by indentation.  
+    > Statements are the primary content of the document.  They are denoted by "- " and their heirarchy is denoted by indentation.  An indented statement is an "elaboration" of the parent statement.  The parent statement is a "summary" of its child elaborations.
+  > Parenthetical content (termed "explanations") can also be expanded or collapsed in the tldrf viewer.
 > This format can be used to display information at a reader's desired depth.
   > The reader can view each statement at a selected level of depth, from high-level summaries to detailed content.
   > This offers a more flexible way to display information than traditional linear text, where summaries are often far away from the details.
@@ -279,13 +306,13 @@ Title: TLDRF Example
           <div className="control-item expand-collapse-buttons">
             <button 
               className="expand-all-btn"
-              onClick={() => setExpandAll(true)}
+              onClick={handleExpandAll}
             >
               Expand All
             </button>
             <button 
               className="collapse-all-btn"
-              onClick={() => setExpandAll(false)}
+              onClick={handleCollapseAll}
             >
               Collapse All
             </button>
@@ -296,20 +323,32 @@ Title: TLDRF Example
           <div className="color-legend">
             <h4>Color Legend:</h4>
             <div className="legend-items">
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#2563eb'}}></span> Level 1</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#dc2626'}}></span> Level 1.x</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#16a34a'}}></span> Level 1.x.x</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#9333ea'}}></span> Level 1.x.x.x</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#ea580c'}}></span> Level 1.x.x.x.x</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#0891b2'}}></span> Level 1.x.x.x.x.x</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#e11d48'}}></span> Level 1.x.x.x.x.x.x</div>
-              <div className="legend-item"><span className="legend-color" style={{backgroundColor: '#65a30d'}}></span> Level 1.x.x.x.x.x.x.x</div>
+              {(() => {
+                const maxLevel = getMaxLevel(nodes)
+                const colors = [
+                  '#2563eb', // Level 0: Blue
+                  '#dc2626', // Level 1: Red  
+                  '#16a34a', // Level 2: Green
+                  '#9333ea', // Level 3: Purple
+                  '#ea580c', // Level 4: Orange
+                  '#0891b2', // Level 5: Cyan
+                  '#e11d48', // Level 6: Pink
+                  '#65a30d', // Level 7: Lime
+                ]
+                
+                return Array.from({ length: maxLevel + 1 }, (_, i) => (
+                  <div key={i} className="legend-item">
+                    <span className="legend-color" style={{backgroundColor: colors[i % colors.length]}}></span> 
+                    Level {i + 1}
+                  </div>
+                ))
+              })()}
             </div>
           </div>
         )}
         
-        <div className="viewer">
-          {nodes.map((n, i)=> <NodeView key={n.id || i} node={n} settings={settings} />)}
+        <div className="viewer" key={resetKey}>
+          {nodes.map((n, i)=> <NodeView key={`${resetKey}-${n.id || i}`} node={n} settings={settings} />)}
         </div>
       </div>
     </ExpandCollapseContext.Provider>

@@ -1,14 +1,14 @@
 {tldrf}
 Title: TLDRF Example
 
-> The TLDRF format is a way to organize information in a hierarchical structure.
-  > TLDRF stands for "Too Long; Didn't Read Format".  It can be used to nest summaries and detailed content in a single document rather than the traditional linear writing approach where summaries and details are often far away from each other.
-  > A block of tldrf text is denoted by the {tldrf} start and {/tldrf} end tags. ({tldrf} should be on its own line before the first line of TLDRF text.  {/tldrf} should be on its own line after the last line of TLDRF text.)
-  > An optional title can be denoted in the first line with "Title: ".
-  > Content is shown in heirarchical statements, which start with "> " and show heirarchy by indentation.  
-    > Statements are the primary content of the document.  They are denoted by "> " and their heirarchy is denoted by indentation.  An indented statement is an "elaboration" of the parent statement.  The parent statement is a "summary" of its child elaborations.
-  > Parenthetical content (termed "explanations") can also be expanded or collapsed in the tldrf viewer.
-> This format can be used to display information at a reader's desired depth.
-  > The reader can view each statement at a selected level of depth, from high-level summaries to detailed content.
-  > This offers a more flexible way to display information than traditional linear text, where summaries are often far away from the details.
+- The TLDRF format is a way to organize information in a hierarchical structure.
+  - TLDRF stands for "Too Long; Didn't Read Format".  It can be used to nest summaries and detailed content in a single document rather than the traditional linear writing approach where summaries and details are often far away from each other.
+  - A block of tldrf text is denoted by the {tldrf} start and {/tldrf} end tags. ({tldrf} should be on its own line before the first line of TLDRF text.  {/tldrf} should be on its own line after the last line of TLDRF text.)
+  - An optional title can be denoted in the first line with "Title: ".
+  - Content is shown in heirarchical statements, which start with "- " and show heirarchy by indentation.  
+    - Statements are the primary content of the document.  They are denoted by "- " and their heirarchy is denoted by indentation.  An indented statement is an "elaboration" of the parent statement.  The parent statement is a "summary" of its child elaborations.
+  - Parenthetical content (termed "explanations") can also be expanded or collapsed in the tldrf viewer.
+- This format can be used to display information at a reader's desired depth.
+  - The reader can view each statement at a selected level of depth, from high-level summaries to detailed content.
+  - This offers a more flexible way to display information than traditional linear text, where summaries are often far away from the details.
 {/tldrf}
